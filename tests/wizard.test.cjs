@@ -204,7 +204,9 @@ test('startup shows setup and makes no controller request before an explicit fin
     assert.match(h.el('setupStepText').textContent, /1 of 4/);
     assert.equal(h.el('setupSound').children.length, 5);
     assert.equal(h.document.querySelectorAll('input[name="setupTheme"]').length, 7);
-    assert.equal(h.document.documentElement.dataset.theme, 'dark');
+    assert.equal(h.document.documentElement.dataset.theme, 'terminal');
+    assert.equal(h.el('rotate-yappyDog').checked, false);
+    for (const id of ['hammer', 'drill', 'vibratingDrill', 'orbitalSander']) assert.equal(h.el(`rotate-${id}`).checked, true);
     assert.equal(h.calls.length, 0);
 });
 
@@ -241,6 +243,18 @@ test('run buttons adjust time and reductions turn red when they stop the run', a
     assert.equal(h.el('reduceTen').classList.contains('stops-run'), true);
     for (const id of ['addTen', 'addHour', 'reduceTen', 'reduceHour']) await h.click(id);
     assert.deepEqual(h.calls.filter(call => call.action === 'adjustRun').map(call => call.seconds), [600, 3600, -600, -3600]);
+});
+
+test('Yappy dog enters rotation only when explicitly selected and stays selected on reopening setup', async () => {
+    const h = await harness();
+    await h.next(); await h.next(); await h.next();
+    assert.equal(h.el('rotate-yappyDog').checked, false);
+    h.el('rotationEnabled').checked = true; h.el('rotationEnabled').dispatch('change');
+    h.el('rotate-yappyDog').checked = true;
+    await h.next();
+    assert.ok(h.state().runPlan.engineIds.includes('yappyDog'));
+    await h.click('openSetup');
+    assert.equal(h.el('rotate-yappyDog').checked, true);
 });
 
 test('four steps apply custom sound, mode, timing and previewed theme before activating the main screen', async () => {

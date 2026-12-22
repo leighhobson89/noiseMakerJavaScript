@@ -7,7 +7,7 @@ The startup wizard appears on each fresh app load. It has four short screens and
 1. **Choose a sound:** select a sound and choose Listen + timer, Listen only, or Timer, in that order. Listen + timer is the default. Changing the engine loads its recommendations until the user has edited timing values.
 2. **Set the rhythm:** edit session bounds, cooldown bounds, and input threshold. Values must be finite, in range, and ordered. Back preserves edits. Use recommended settings restores the selected engine's recommendations.
 3. **Make it yours:** choose a theme and review the summary.
-4. **Set the overall run:** enter the total duration in seconds, initially 3600. Optionally enable rotation, set its minimum and maximum interval in seconds, and choose at least two eligible sounds. Continue opens the main screen and activates the selected mode.
+4. **Set the overall run:** enter the total duration in seconds, initially 3600. Optionally enable rotation, set its minimum and maximum interval in seconds, and choose at least two eligible sounds. Yappy dog starts unchecked and is included only when explicitly selected. Continue opens the main screen and activates the selected mode.
 
 Finishing applies the complete valid configuration before revealing the main screen and activating the selected mode. The shortcut uses valid entries already made. If timing entries are invalid, it uses the last valid settings and displays a notice; the shortcut remains available.
 
@@ -39,6 +39,8 @@ These are editable starting points, not listening-validated presets for recordin
 ## Themes and layout
 
 Fire, Earth, Forest, Ice, Light, Dark, and Terminal are available in the wizard and main screen. Palettes change background, panels, controls, text, states, and focus together. Ice and Light use light surfaces; Terminal uses a monospace font and green palette. Theme changes preserve the running session/settings.
+
+Terminal is the default theme on a fresh load.
 
 The compact 95%-width layout remains. Desktop timing fields share a row; setup shows one screen at a time. Narrow screens scroll naturally rather than clipping controls.
 

@@ -25,7 +25,7 @@ for (const id of RUN_SOUND_IDS) {
     const label = document.createElement('label');
     label.className = 'check-option';
     const checkbox = document.createElement('input');
-    checkbox.type = 'checkbox'; checkbox.id = `rotate-${id}`; checkbox.checked = true;
+    checkbox.type = 'checkbox'; checkbox.id = `rotate-${id}`;
     const name = document.createElement('span'); name.textContent = SOUND_ENGINES[id].label;
     label.appendChild(checkbox); label.appendChild(name); byId('rotationSounds').appendChild(label);
 }

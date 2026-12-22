@@ -4,7 +4,7 @@ export const RUN_SOUND_IDS = Object.freeze(['hammer', 'drill', 'vibratingDrill',
 export const MAX_RUN_SECONDS = 1000000000;
 
 export function createRunPlan() {
-    return { durationSec: 3600, rotationEnabled: false, minRotationSec: 60, maxRotationSec: 300, engineIds: [...RUN_SOUND_IDS] };
+    return { durationSec: 3600, rotationEnabled: false, minRotationSec: 60, maxRotationSec: 300, engineIds: RUN_SOUND_IDS.filter(id => id !== 'yappyDog') };
 }
 
 export function validateRunPlan(candidate = {}) {

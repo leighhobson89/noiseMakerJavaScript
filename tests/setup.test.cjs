@@ -29,7 +29,9 @@ test('setup has four ordered steps and a fresh initial draft', async () => {
     assert.equal(first.step, 0);
     assert.equal(first.engineId, 'hammer');
     assert.equal(first.mode, 'combined');
-    assert.equal(first.themeId, 'dark');
+    assert.equal(first.themeId, 'terminal');
+    assert.equal(first.runPlan.engineIds.includes('yappyDog'), false);
+    assert.equal(first.runPlan.engineIds.length, 4);
     assert.notEqual(first, second);
     assert.notEqual(first.settings, second.settings);
     first.settings.threshold = 88;

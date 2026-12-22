@@ -67,6 +67,8 @@ The fourth setup screen sets the overall duration in seconds, defaulting to 3600
 
 The run clock includes playback, cooldown and permission waiting. Expiry cancels voices, timers and microphone capture. Manual sound changes retain the deadline. All 104 automated tests, the web build and `git diff --check` pass. Controller and simulated UI tests cover expiry, adjustments, rotation, invalid settings and pending capture cancellation. Browser layout and physical microphone behavior remain unverified for this feature.
 
+Fresh setup now defaults to Terminal. Yappy dog is excluded from the default rotation selection and can be explicitly enabled.
+
 ## Next task
 
 Review the researched SFX candidates, then supply and audition one minimal tool pack. Use its actual recordings to decide the next audio transport improvement. No candidate audio has been downloaded or licensed for the project.
