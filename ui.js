@@ -1,255 +1,275 @@
-import { setOnlyMicModeOn, getOnlyMicModeOn, setCurrentImage, getAngryURL, getMicrophoneModeActive, setMicrophoneModeActive, getReactionCounter, setNoiseType, getButtonClickYap, setTemperament, getHighestdBSuffered, getDecibelLevel, setWaitTimerActive, getWaitTimerActive, getRemainingTimeSession, getSessionActive, getLanguage, setElements, getElements, setBeginGameStatus, getGameInProgress, setGameInProgress, getGameVisibleActive, getMenuState, getLanguageSelected, setLanguageSelected, setLanguage, getThresholdDecibelLevel, getMinWaitTime, getMaxWaitTime, getMinSessionTime, getMaxSessionTime, getTemporaryStopCheckingMicrophone } from './constantsAndGlobalVars.js';
-import { initializeMicrophoneListener, stopMicrophone, calculateMood, drawDecibelLineChart, stopAllTimers, setGameState, startGame } from './game.js';
-import { initLocalization, localize } from './localization.js';
-import { startSession } from './game.js';
+import { createSessionController } from './game.js';
+import { SOUND_ENGINES } from './soundCatalog.js';
+import { DEFAULT_SETTINGS } from './constantsAndGlobalVars.js';
+import { SETUP_STEPS, createSetupDraft, getRecommendedSettings, validateSetupSelection } from './setup.js';
+import { THEMES, applyTheme } from './themes.js';
+import { RUN_SOUND_IDS, createRunPlan, validateRunPlan, formatRunTime } from './runPlan.js';
 
-document.addEventListener('DOMContentLoaded', async () => {
-    setElements();
+const byId = id => document.getElementById(id);
+const engineSelect = byId('soundEngine'), modeSelect = byId('triggerMode'), form = byId('settingsForm');
+const fieldNames = Object.keys(DEFAULT_SETTINGS);
+for (const id of ['hammer', 'drill', 'vibratingDrill', 'orbitalSander', 'yappyDog']) {
+    for (const select of [engineSelect, byId('setupSound')]) {
+        const option = document.createElement('option');
+        option.value = id; option.textContent = SOUND_ENGINES[id].label; select.appendChild(option);
+    }
+}
+for (const key of fieldNames) byId(key).value = DEFAULT_SETTINGS[key];
+const controller = createSessionController({ onChange: render });
+const modeLabels = { timer: 'Timer', combined: 'Listen + timer', listen: 'Listen only' };
+const startLabels = { timer: 'Start timer', combined: 'Start listening + timer', listen: 'Start listening' };
+let draft = createSetupDraft();
+let timingDirty = false;
+let committing = false;
+for (const id of RUN_SOUND_IDS) {
+    const label = document.createElement('label');
+    label.className = 'check-option';
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox'; checkbox.id = `rotate-${id}`; checkbox.checked = true;
+    const name = document.createElement('span'); name.textContent = SOUND_ENGINES[id].label;
+    label.appendChild(checkbox); label.appendChild(name); byId('rotationSounds').appendChild(label);
+}
 
-    getElements().yappyDog.addEventListener('click', async () => {
-        setNoiseType("yappyDog");
-        initialiseGameFromMenuButtons();
+function fillRunPlan(plan) {
+    byId('runDuration').value = plan.durationSec;
+    byId('rotationEnabled').checked = plan.rotationEnabled;
+    byId('minRotation').value = plan.minRotationSec; byId('maxRotation').value = plan.maxRotationSec;
+    for (const id of RUN_SOUND_IDS) byId(`rotate-${id}`).checked = plan.engineIds.includes(id);
+    byId('rotationFields').disabled = !plan.rotationEnabled;
+}
+
+function readRunPlan() {
+    return {
+        durationSec: byId('runDuration').value, rotationEnabled: byId('rotationEnabled').checked,
+        minRotationSec: byId('minRotation').value, maxRotationSec: byId('maxRotation').value,
+        engineIds: RUN_SOUND_IDS.filter(id => byId(`rotate-${id}`).checked)
+    };
+}
+
+function showRunErrors(errors = {}) {
+    for (const [key, id] of Object.entries({ durationSec: 'runDuration', minRotationSec: 'minRotation', maxRotationSec: 'maxRotation' })) {
+        byId(id).setAttribute('aria-invalid', errors[key] ? 'true' : 'false');
+        byId(`${id}Error`).textContent = errors[key] || '';
+    }
+    byId('rotationSoundsError').textContent = errors.engineIds || '';
+}
+
+for (const theme of Object.values(THEMES)) {
+    const option = document.createElement('option');
+    option.value = theme.id; option.textContent = theme.label; byId('themeSelect').appendChild(option);
+    const label = document.createElement('label');
+    label.className = 'theme-option'; label.dataset.theme = theme.id;
+    const radio = document.createElement('input');
+    radio.type = 'radio'; radio.name = 'setupTheme'; radio.value = theme.id;
+    radio.id = `setup-theme-${theme.id}`; label.htmlFor = radio.id;
+    const swatch = document.createElement('span'); swatch.className = 'theme-swatch'; swatch.setAttribute('aria-hidden', 'true');
+    const name = document.createElement('span'); name.textContent = theme.label;
+    label.appendChild(radio); label.appendChild(swatch); label.appendChild(name);
+    byId('setupThemes').appendChild(label);
+    radio.addEventListener('change', () => {
+        if (radio.checked) { draft.themeId = applyTheme(radio.value); byId('themeSelect').value = draft.themeId; }
     });
+}
 
-    getElements().noiseType2.addEventListener('click', async () => {
-        setNoiseType("noiseType2");
-        initialiseGameFromMenuButtons();
-    });
+function render(state) {
+    engineSelect.value = state.engineId; modeSelect.value = state.mode;
+    byId('engineTitle').textContent = SOUND_ENGINES[state.engineId].label;
+    byId('phase').textContent = { idle: 'Ready', playing: 'Playing', cooldown: 'Cooldown', preparing: 'Preparing input', armed: 'Listening', error: 'Needs attention' }[state.phase];
+    byId('sessionStatus').textContent = state.status;
+    byId('soundStatus').textContent = state.audioStatus === state.status ? '' : state.audioStatus;
+    byId('countdown').textContent = state.remainingSec === null ? '—' : `${state.remainingSec}s`;
+    const remaining = state.runRemainingSec ?? state.runPlan?.durationSec ?? 3600;
+    byId('runCountdown').textContent = formatRunTime(remaining);
+    for (const [id, seconds] of Object.entries({ addTen: 600, addHour: 3600, reduceTen: -600, reduceHour: -3600 })) {
+        const button = byId(id);
+        button.disabled = !state.running;
+        button.classList.toggle('stops-run', state.running && seconds < 0 && remaining <= -seconds);
+    }
+    byId('rotationStatus').textContent = state.runPlan?.rotationEnabled ? 'Sound rotation on' : 'Sound rotation off';
+    byId('sessionCount').textContent = state.sessions; byId('inputLevel').value = state.level;
+    byId('levelValue').textContent = `${state.level.toFixed(1)} / 100`;
+    byId('averageValue').textContent = state.average.toFixed(1); byId('moodValue').textContent = ['Low', 'Building', 'High'][state.mood];
+    byId('inputPanel').hidden = state.mode === 'timer';
+    byId('dogAnimation').hidden = !(state.phase === 'playing' && state.engineId === 'yappyDog');
+    byId('stopButton').disabled = !state.running;
+    byId('startButton').disabled = state.running;
+    byId('startButton').textContent = startLabels[state.mode];
+    byId('playButton').textContent = 'Play now';
+    document.body.dataset.phase = state.phase;
+}
 
-    getElements().noiseType3.addEventListener('click', async () => {
-        setNoiseType("noiseType3");
-        initialiseGameFromMenuButtons();
-    });
+function applySettings() {
+    const result = controller.configure(Object.fromEntries(fieldNames.map(key => [key, byId(key).value])));
+    for (const key of fieldNames) {
+        byId(key).setAttribute('aria-invalid', result.errors[key] ? 'true' : 'false');
+        byId(`${key}Error`).textContent = result.errors[key] || '';
+    }
+    byId('settingsStatus').textContent = result.valid ? 'Settings applied. Active countdowns keep their current duration.' : 'Correct the highlighted settings before playing.';
+    return result.valid;
+}
 
-    getElements().noiseType4.addEventListener('click', async () => {
-        setNoiseType("noiseType4");
-        initialiseGameFromMenuButtons();
-    });
+form.addEventListener('submit', event => { event.preventDefault(); applySettings(); });
+byId('playButton').addEventListener('click', () => { if (applySettings()) controller.play(); });
+byId('startButton').addEventListener('click', () => { if (applySettings()) void controller.start(); });
+byId('stopButton').addEventListener('click', () => controller.stop());
+engineSelect.addEventListener('change', () => controller.selectEngine(engineSelect.value));
+modeSelect.addEventListener('change', () => controller.setMode(modeSelect.value));
+document.addEventListener('visibilitychange', () => { if (document.hidden) controller.stop(); });
+window.addEventListener('pagehide', () => controller.stop());
 
-    getElements().yapButton.addEventListener('click', () => {
-        stopAllTimers();
-        if (!getSessionActive()) {
-            startSession(true, false);
-            setWaitTimerActive(false);
+function readSetupSettings() {
+    return Object.fromEntries(fieldNames.map(key => [key, byId(`setup-${key}`).value]));
+}
+
+function fillSetupSettings(settings) {
+    for (const key of fieldNames) byId(`setup-${key}`).value = settings[key];
+}
+
+function showSetupErrors(errors = {}) {
+    for (const key of fieldNames) {
+        byId(`setup-${key}`).setAttribute('aria-invalid', errors[key] ? 'true' : 'false');
+        byId(`setup-${key}Error`).textContent = errors[key] || '';
+    }
+    byId('setupStatus').textContent = Object.keys(errors).length ? 'Check the highlighted settings before continuing. You can also skip using your last valid settings.' : '';
+}
+
+function updateChoiceHints() {
+    const engine = SOUND_ENGINES[draft.engineId];
+    byId('setupSoundHint').textContent = {
+        yappyDog: 'Varied bark samples with short, randomized gaps.',
+        hammer: 'Repeated strikes at varying speeds.',
+        drill: 'Random phrases of complete drill and wall sounds.',
+        vibratingDrill: 'Vibrating drill recordings with varied speeds and levels.',
+        orbitalSander: 'A standard run and four variations with matching fades.'
+    }[engine.id];
+    byId('setupModeHint').textContent = {
+        timer: 'Start with a countdown, then repeat sounds with a cooldown between sessions.',
+        combined: 'Listen during the countdown. Input activity and timing guide the next response.',
+        listen: 'Activate the microphone and wait for input activity to trigger a sound.'
+    }[draft.mode];
+    if (!engine) byId('setupSoundHint').textContent = 'Choose a sound maker.';
+}
+
+function showStep(focus = true) {
+    const step = SETUP_STEPS[draft.step];
+    byId('setupTitle').textContent = step.title;
+    byId('setupDescription').textContent = step.description;
+    byId('setupStepText').textContent = `Step ${draft.step + 1} of ${SETUP_STEPS.length}`;
+    for (let index = 0; index < SETUP_STEPS.length; index += 1) {
+        byId(`setupStep${index}`).hidden = index !== draft.step;
+        const progress = byId(`setupProgress${index}`);
+        if (index === draft.step) progress.setAttribute('aria-current', 'step');
+        else progress.removeAttribute('aria-current');
+        progress.classList.toggle('is-complete', index < draft.step);
+    }
+    byId('setupBack').disabled = draft.step === 0;
+    byId('setupNext').textContent = draft.step === SETUP_STEPS.length - 1 ? 'Continue to main screen' : 'Next';
+    byId('setupSummarySound').textContent = `${SOUND_ENGINES[draft.engineId].label} · ${modeLabels[draft.mode]}`;
+    const s = draft.settings;
+    byId('setupSummaryTiming').textContent = `${s.minSessionSec}–${s.maxSessionSec}s sessions · ${s.minWaitSec}–${s.maxWaitSec}s cooldown · threshold ${s.threshold}`;
+    byId('setupSummaryStart').textContent = draft.mode === 'timer' ? 'The first countdown starts immediately.' : draft.mode === 'listen' ? 'The microphone activates and waits for activity.' : 'The microphone activates alongside the first countdown.';
+    updateChoiceHints();
+    if (focus) byId('setupTitle').focus();
+}
+
+function finishSetup(skip = false) {
+    if (committing) return;
+    const selection = { ...draft, settings: readSetupSettings() };
+    let result = validateSetupSelection(selection);
+    let usedFallback = false;
+    if (!result.valid && skip) {
+        selection.settings = { ...draft.settings };
+        result = validateSetupSelection(selection);
+        usedFallback = true;
+    }
+    if (!result.valid) {
+        draft.step = 1; showStep(); showSetupErrors(result.errors);
+        const key = fieldNames.find(name => result.errors[name]);
+        if (key) byId(`setup-${key}`).focus();
+        return;
+    }
+    let runResult = validateRunPlan(readRunPlan());
+    if (!runResult.valid && skip) {
+        runResult = validateRunPlan(draft.runPlan || createRunPlan());
+        usedFallback = true;
+    }
+    if (!runResult.valid) {
+        draft.step = SETUP_STEPS.length - 1; showStep(); showRunErrors(runResult.errors);
+        byId('setupStatus').textContent = 'Check the run settings before continuing.';
+        byId(runResult.errors.durationSec ? 'runDuration' : runResult.errors.minRotationSec ? 'minRotation' : runResult.errors.maxRotationSec ? 'maxRotation' : 'rotate-hammer').focus();
+        return;
+    }
+    committing = true;
+    controller.stop();
+    controller.selectEngine(draft.engineId);
+    controller.setMode(draft.mode);
+    controller.configure(result.settings);
+    controller.configureRun(runResult.value);
+    applyTheme(draft.themeId);
+    byId('themeSelect').value = draft.themeId;
+    for (const key of fieldNames) byId(key).value = result.settings[key];
+    byId('settingsStatus').textContent = 'Your setup settings are active.';
+    const notice = byId('setupNotice');
+    notice.hidden = !usedFallback;
+    notice.textContent = usedFallback ? 'Setup skipped. Invalid entries were replaced with your last valid settings.' : '';
+    byId('setupWizard').hidden = true;
+    byId('mainScreen').hidden = false;
+    byId('mainUtilities').hidden = false;
+    document.body.dataset.view = 'main';
+    byId('engineTitle').focus();
+    void controller.start();
+}
+
+byId('setupSound').addEventListener('change', () => {
+    draft.engineId = byId('setupSound').value;
+    if (!timingDirty) { draft.settings = getRecommendedSettings(draft.engineId); fillSetupSettings(draft.settings); }
+    updateChoiceHints();
+});
+byId('setupMode').addEventListener('change', () => { draft.mode = byId('setupMode').value; updateChoiceHints(); });
+byId('rotationEnabled').addEventListener('change', () => { byId('rotationFields').disabled = !byId('rotationEnabled').checked; showRunErrors(); });
+for (const [id, seconds] of Object.entries({ addTen: 600, addHour: 3600, reduceTen: -600, reduceHour: -3600 })) {
+    byId(id).addEventListener('click', () => controller.adjustRun(seconds));
+}
+for (const key of fieldNames) byId(`setup-${key}`).addEventListener('input', () => { timingDirty = true; });
+byId('useRecommended').addEventListener('click', () => {
+    draft.settings = getRecommendedSettings(draft.engineId);
+    fillSetupSettings(draft.settings); timingDirty = false; showSetupErrors();
+});
+byId('setupForm').addEventListener('submit', event => {
+    event.preventDefault();
+    if (draft.step === SETUP_STEPS.length - 1) { finishSetup(); return; }
+    if (draft.step === 1) {
+        const result = validateSetupSelection({ ...draft, settings: readSetupSettings() });
+        showSetupErrors(result.errors);
+        if (!result.valid) {
+            const key = fieldNames.find(name => result.errors[name]);
+            if (key) byId(`setup-${key}`).focus();
+            return;
         }
-        getElements().yappingDogImg.classList.remove('d-none');
-    });
-23
-
-    getElements().stopButton.addEventListener('click', () => {
-        getElements().yappingDogImg.classList.add('d-none');
-
-         stopAllTimers();
-         setWaitTimerActive(false);
-    });
-
-    getElements().micModeToggleButton.addEventListener('click', async () => {
-        if (getMicrophoneModeActive()) {
-            setAngryImageForTimerMode();
-            setMicrophoneModeActive(false);
-            stopMicrophone();
-            getElements().micModeToggleButton.classList.remove('btn-warning');
-            getElements().micModeToggleButton.classList.add('btn-danger');
-            getElements().floatingContainerRight.classList.add('d-none');
-            getElements().floatingMoodContainerLeftUp.classList.add('d-none');
-            getElements().floatingMoodContainerLeftDown.classList.add('d-none');
-
-            setOnlyMicModeOn(false);
-            getElements().onlyMicToggleButton.classList.remove('btn-success');
-            getElements().onlyMicToggleButton.classList.remove('btn-danger');
-            getElements().onlyMicToggleButton.classList.add('btn-secondary');
-        } else {
-            getElements().micModeToggleButton.classList.remove('btn-danger');
-            getElements().micModeToggleButton.classList.add('btn-warning');
-            
-            setMicrophoneModeActive(true);
-            if (getWaitTimerActive()) {
-                getElements().micModeToggleButton.classList.add('disable-button'); //to stop messing up the system by rapid clicking while initializing microphone
-                await initializeMicrophoneListener();
-                getElements().micModeToggleButton.classList.remove('disable-button'); //reactivate disabled button after initialized mic
-                getElements().floatingMoodContainer.classList.remove('d-none');
-            }
-            getElements().floatingContainerRight.classList.remove('d-none');
-            getElements().floatingMoodContainerLeftUp.classList.remove('d-none');
-            getElements().floatingMoodContainerLeftDown.classList.remove('d-none');
-        }
-    });
-
-    getElements().onlyMicToggleButton.addEventListener('click', () => {
-        if (getMicrophoneModeActive()) {
-            if (getOnlyMicModeOn()) {
-                getElements().onlyMicToggleButton.classList.remove('btn-success');
-                getElements().onlyMicToggleButton.classList.add('btn-danger');
-                setOnlyMicModeOn(false);
-            } else {
-                getElements().onlyMicToggleButton.classList.remove('btn-secondary');
-                getElements().onlyMicToggleButton.classList.remove('btn-danger');
-                getElements().onlyMicToggleButton.classList.add('btn-success');
-                setOnlyMicModeOn(true);
-            }
-        }
-    });
-
-    setGameState(getMenuState());
-    handleLanguageChange(getLanguageSelected());
+        draft.settings = { ...result.settings };
+    }
+    draft.step += 1; showSetupErrors(); showStep();
+});
+byId('setupBack').addEventListener('click', () => { if (draft.step > 0) { draft.step -= 1; showSetupErrors(); showStep(); } });
+byId('skipSetup').addEventListener('click', () => finishSetup(true));
+byId('themeSelect').addEventListener('change', () => { applyTheme(byId('themeSelect').value); });
+byId('openSetup').addEventListener('click', () => {
+    const state = controller.getState();
+    controller.stop();
+    draft = { step: 0, engineId: state.engineId, mode: state.mode, themeId: document.documentElement.dataset.theme, settings: { ...state.settings }, runPlan: { ...state.runPlan, engineIds: [...state.runPlan.engineIds] } };
+    timingDirty = true; committing = false;
+    byId('setupSound').value = draft.engineId; byId('setupMode').value = draft.mode;
+    fillSetupSettings(draft.settings); fillRunPlan(draft.runPlan); showSetupErrors(); showRunErrors();
+    for (const radio of document.querySelectorAll('input[name="setupTheme"]')) radio.checked = radio.value === draft.themeId;
+    byId('mainScreen').hidden = true; byId('mainUtilities').hidden = true; byId('setupWizard').hidden = false;
+    document.body.dataset.view = 'setup'; showStep();
 });
 
-export function setAngryImageForTimerMode() {
-    const moodImageContainer = getElements().floatingMoodContainerRight;
-    const imageUrl = getAngryURL();
-
-    setCurrentImage(imageUrl);
-    moodImageContainer.innerHTML = '';
-
-    const moodImage = document.createElement('img');
-    moodImage.src = imageUrl;
-    moodImage.alt = 'Mood Image';
-    moodImage.style.width = '100%';
-    moodImage.style.height = '100%';
-    moodImage.style.objectFit = 'cover';
-
-    moodImageContainer.appendChild(moodImage);
-}
-
-function initialiseGameFromMenuButtons() {
-    setBeginGameStatus(true);
-    if (!getGameInProgress()) {
-        setGameInProgress(true);
-    }
-    setGameState(getGameVisibleActive());
-    startGame();
-}
-
-async function setElementsLanguageText() {
-    getElements().menuTitle.innerHTML = `<h2>${localize('menuTitle', getLanguage())}</h2>`;
-    getElements().yappyDog.innerHTML = `${localize('yappyDog', getLanguage())}`;
-    getElements().noiseType2.innerHTML = `${localize('noiseType2', getLanguage())}`;
-    getElements().noiseType3.innerHTML = `${localize('noiseType3', getLanguage())}`;
-    getElements().noiseType4.innerHTML = `${localize('noiseType4', getLanguage())}`;
-}
-
-export async function handleLanguageChange(languageCode) {
-    setLanguageSelected(languageCode);
-    await setupLanguageAndLocalization();
-    setElementsLanguageText();
-}
-
-async function setupLanguageAndLocalization() {
-    setLanguage(getLanguageSelected());
-    await initLocalization(getLanguage());
-}
-
-export function disableActivateButton(button, action, activeClass) {
-    switch (action) {
-        case 'active':
-            button.classList.remove('disabled');
-            button.classList.add(activeClass);
-            break;
-        case 'disable':
-            button.classList.remove(activeClass);
-            button.classList.add('disabled');
-            break;
-    }
-}
-
-export function updateCanvas() {
-    const ctx = getElements().canvas.getContext('2d');
-    ctx.clearRect(0, 0, getElements().canvas.width, getElements().canvas.height);
-
-    let currentnoiseColor;
-
-    const drawTextWithBackground = (text, x, y) => {
-        const textMetrics = ctx.measureText(text);
-        const padding = 4; // Add some padding around the text
-        const backgroundWidth = textMetrics.width + padding * 2;
-        const backgroundHeight = parseInt(ctx.font, 10) + padding * 2;
-
-        // Draw the black background
-        ctx.fillStyle = 'black';
-        ctx.fillRect(x - padding, y - backgroundHeight + padding, backgroundWidth, backgroundHeight);
-
-        // Draw the text
-        ctx.fillStyle = 'white';
-        ctx.fillText(text, x, y);
-    };
-
-    if (getSessionActive()) {
-        ctx.font = '20px Arial';
-
-        if (!getButtonClickYap()) {
-            drawTextWithBackground(`Yapping Session Active...🤣🤣🤣`, 10, 30);
-        } else {
-            drawTextWithBackground(`Calibrate Your Volume Yap...`, 10, 30);
-        }
-
-        if (getRemainingTimeSession() !== null) {
-            drawTextWithBackground(`Yapping for the next ${getRemainingTimeSession()} seconds`, 10, 60);
-        }
-
-    } else if (getWaitTimerActive()) {
-        const remainingWaitTime = getRemainingTimeSession();
-        ctx.font = '20px Arial';
-
-        if (getMicrophoneModeActive()) {
-            drawDecibelLineChart();
-
-            drawTextWithBackground(`Listening Mode:`, 10, 30);
-            if (getOnlyMicModeOn()) {
-                drawTextWithBackground(`Yap only from repeated noise`, 10, 60);
-            } else {
-                drawTextWithBackground(`Yap based on mood after timer`, 10, 60);
-            }
-
-            drawTextWithBackground(`Total Yapping Sessions: ${getReactionCounter()}`, 10, 90);
-            drawTextWithBackground(`Yapping Decision...${remainingWaitTime} s`, 10, 120);
-
-            let highestdBColor;
-
-            const highestdB = getHighestdBSuffered();
-            const threshold = getThresholdDecibelLevel();
-
-            if (highestdB < threshold / 2) {
-                highestdBColor = 'green';
-            } else if (highestdB < threshold * 0.9) {
-                highestdBColor = 'orange';
-            } else {
-                highestdBColor = 'red';
-            }
-
-            const decibelLevel = getDecibelLevel();
-
-            if (decibelLevel < threshold / 2) {
-                currentnoiseColor = 'green';
-            } else if (decibelLevel < threshold * 0.9) {
-                currentnoiseColor = 'orange';
-            } else {
-                currentnoiseColor = 'red';
-            }
-
-            const mood = calculateMood();
-
-            if (mood === "None") {
-                setTemperament(0);
-                ctx.fillStyle = 'green';
-            } else if (mood === "Elevated") {
-                setTemperament(1);
-                ctx.fillStyle = 'orange';
-            } else if (mood === "On the verge!") {
-                setTemperament(2);
-                ctx.fillStyle = 'red';
-            }
-
-            drawTextWithBackground(`Desire to Yap: ${mood}`, 10, 150);
-        } else {
-            drawTextWithBackground(`Timer Mode (Yap after timer)`, 10, 30);
-            drawTextWithBackground(`Total Yapping Sessions: ${getReactionCounter()}`, 10, 90);
-            drawTextWithBackground(`Yapping In...${remainingWaitTime} s`, 10, 120);
-            drawTextWithBackground(`Cooldown Between: ${getMinWaitTime()}s and ${getMaxWaitTime()}s`, 10, 180);
-            drawTextWithBackground(`Yap Sessions Between: ${getMinSessionTime()}s and ${getMaxSessionTime()}s`, 10, 210);
-        }
-    }
-}
-
-
-
-
+applyTheme(draft.themeId);
+byId('themeSelect').value = draft.themeId;
+byId('setupSound').value = draft.engineId; byId('setupMode').value = draft.mode;
+byId(`setup-theme-${draft.themeId}`).checked = true;
+fillSetupSettings(draft.settings);
+fillRunPlan(draft.runPlan);
+render(controller.getState());
+showStep(false);

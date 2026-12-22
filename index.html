@@ -3,95 +3,120 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Game</title>
-    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <title>Noise Generator</title>
+    <link rel="stylesheet" href="themes.css">
     <link rel="stylesheet" href="styles.css">
     <link rel="icon" href="data:,">
 </head>
-<body>
-    <!-- Menu Container -->
-    <div id="menu" class="d-flex flex-column align-items-center justify-content-center d-none">
-        <h1 id="menuTitle" class="mb-2"></h1>
-        <div class="d-flex mb-2">
-            <button id="yappyDog" class="btn btn-primary mr-2 mb-0"></button>
-        </div>
-        <div class="d-flex mb-2">
-            <button id="noiseType2" class="btn btn-primary mr-2 mb-0"></button>
-        </div>
-        <div class="d-flex mb-2">
-            <button id="noiseType3" class="btn btn-primary mr-2 mb-0"></button>
-        </div>
-        <div class="d-flex mb-2">
-            <button id="noiseType4" class="btn btn-primary mr-2 mb-0"></button>
-        </div>
+<body data-view="setup">
+<header class="app-header shell">
+    <div><p class="eyebrow">Sample-driven sound</p><h1>Noise Generator</h1></div>
+    <div id="mainUtilities" class="main-utilities" hidden>
+        <div class="theme-select"><label for="themeSelect">Theme</label><select id="themeSelect"></select></div>
+        <button id="openSetup" type="button">Setup wizard</button>
     </div>
-
-    <div id="yappingDogImg" class="floating-gif d-none">
-      <img src="./resources/images/yapping.gif" alt="Floating Animation">
+</header>
+<section id="setupWizard" class="wizard shell panel" aria-labelledby="setupTitle">
+    <div class="wizard-heading">
+        <div><p class="eyebrow" id="setupStepText" role="status">Step 1 of 3</p><h2 id="setupTitle" tabindex="-1">Choose your sound &amp; mode</h2><p id="setupDescription" class="hint">A few quick choices, then you're ready.</p></div>
+        <button id="skipSetup" type="button" class="quiet-button">Skip to main screen</button>
     </div>
-
-    <div id="floatingContainerLeft">
-        <div id="innerContainer">
-            <div class="input-container">
-                <label for="minSessionTimeField" class="d-none form-label side-bars-elements">Min Yapping</label>
-                <input id="minSessionTimeField" type="number" class="d-none form-control side-bars-elements" placeholder="Enter Min Session Time">
+    <ol class="setup-progress" aria-label="Setup progress">
+        <li id="setupProgress0" aria-current="step"><span>1</span> Sound &amp; mode</li>
+        <li id="setupProgress1"><span>2</span> Timing &amp; sensitivity</li>
+        <li id="setupProgress2"><span>3</span> Theme &amp; review</li>
+        <li id="setupProgress3"><span>4</span> Run duration</li>
+    </ol>
+    <form id="setupForm" novalidate>
+        <section id="setupStep0" class="setup-step" aria-label="Sound and mode">
+            <div class="setup-choices">
+                <div><label for="setupSound">Sound maker</label><select id="setupSound"></select><p id="setupSoundHint" class="hint"></p></div>
+                <div><label for="setupMode">How should it react?</label><select id="setupMode">
+                    <option value="combined">Listen + timer</option><option value="listen">Listen only</option><option value="timer">Timer</option>
+                </select><p id="setupModeHint" class="hint"></p></div>
             </div>
-            <div class="input-container">
-                <label for="maxSessionTimeField" class="d-none form-label side-bars-elements">Max Yapping</label>
-                <input id="maxSessionTimeField" type="number" class="d-none form-control side-bars-elements" placeholder="Enter Max Session Time">
+            <p class="setup-note">You can change both choices on the main screen whenever you like.</p>
+        </section>
+        <section id="setupStep1" class="setup-step" aria-label="Timing and sensitivity" hidden>
+            <div class="section-heading"><p class="hint">Recommended values are ready. Adjust them to suit your space.</p><button id="useRecommended" type="button" class="quiet-button">Use recommended settings</button></div>
+            <div class="settings-grid setup-settings">
+                <div><label for="setup-minSessionSec">Minimum session (seconds)</label><input id="setup-minSessionSec" type="number" min="0.1" max="3600" step="0.1" aria-describedby="setup-minSessionSecError"><small id="setup-minSessionSecError" class="error"></small></div>
+                <div><label for="setup-maxSessionSec">Maximum session (seconds)</label><input id="setup-maxSessionSec" type="number" min="0.1" max="3600" step="0.1" aria-describedby="setup-maxSessionSecError"><small id="setup-maxSessionSecError" class="error"></small></div>
+                <div><label for="setup-minWaitSec">Minimum cooldown (seconds)</label><input id="setup-minWaitSec" type="number" min="0.1" max="86400" step="0.1" aria-describedby="setup-minWaitSecError"><small id="setup-minWaitSecError" class="error"></small></div>
+                <div><label for="setup-maxWaitSec">Maximum cooldown (seconds)</label><input id="setup-maxWaitSec" type="number" min="0.1" max="86400" step="0.1" aria-describedby="setup-maxWaitSecError"><small id="setup-maxWaitSecError" class="error"></small></div>
+                <div><label for="setup-threshold">Input threshold (1–100)</label><input id="setup-threshold" type="number" min="1" max="100" step="1" aria-describedby="setup-thresholdError"><small id="setup-thresholdError" class="error"></small></div>
             </div>
-            <div class="input-container">
-                <label for="minWaitTimeField" class="d-none form-label side-bars-elements">Min Cooldown</label>
-                <input id="minWaitTimeField" type="number" class="d-none form-control side-bars-elements" placeholder="Enter Min Wait Time">
+            <p class="hint">Lower thresholds react to quieter input. Your sensitive 0–100 input scale is active. Timer mode uses only the timing settings.</p>
+        </section>
+        <section id="setupStep2" class="setup-step" aria-label="Theme and review" hidden>
+            <fieldset class="theme-fieldset"><legend>Choose a theme</legend><div id="setupThemes" class="theme-grid"></div></fieldset>
+            <div class="setup-summary" aria-label="Your setup"><div><span class="stat-label">Sound &amp; mode</span><p id="setupSummarySound"></p></div><div><span class="stat-label">Rhythm</span><p id="setupSummaryTiming"></p></div><div><span class="stat-label">What happens next</span><p id="setupSummaryStart"></p></div></div>
+        </section>
+        <section id="setupStep3" class="setup-step" aria-label="Overall run and sound rotation" hidden>
+            <div class="run-fields">
+                <div><label for="runDuration">Stop after (seconds)</label><input id="runDuration" type="number" min="1" step="1" aria-describedby="runDurationError"><small id="runDurationError" class="error"></small></div>
+                <label class="check-option"><input id="rotationEnabled" type="checkbox"> Rotate sound types</label>
             </div>
-            <div class="input-container">
-                <label for="maxWaitTimeField" class="d-none form-label side-bars-elements">Max Cooldown</label>
-                <input id="maxWaitTimeField" type="number" class="d-none form-control side-bars-elements" placeholder="Enter Max Wait Time">
+            <fieldset id="rotationFields" class="rotation-fields" disabled>
+                <legend>Sound rotation</legend>
+                <div class="run-fields">
+                    <div><label for="minRotation">Minimum rotation time (seconds)</label><input id="minRotation" type="number" min="1" step="1" aria-describedby="minRotationError"><small id="minRotationError" class="error"></small></div>
+                    <div><label for="maxRotation">Maximum rotation time (seconds)</label><input id="maxRotation" type="number" min="1" step="1" aria-describedby="maxRotationError"><small id="maxRotationError" class="error"></small></div>
+                </div>
+                <p class="hint">Choose at least two sounds to include in random rotation.</p>
+                <div id="rotationSounds" class="rotation-sounds" role="group" aria-label="Sounds included in rotation" aria-describedby="rotationSoundsError"></div><small id="rotationSoundsError" class="error"></small>
+            </fieldset>
+            <p class="hint">The overall timer includes sound sessions and cooldowns. With rotation off, the selected sound stays active.</p>
+        </section>
+        <p id="setupStatus" class="error" role="status"></p>
+        <div class="wizard-actions"><button id="setupBack" type="button" disabled>Back</button><p class="hint">Continue or skip to activate your selected mode.</p><button id="setupNext" type="submit" class="primary">Next</button></div>
+    </form>
+</section>
+<main id="mainScreen" class="app" hidden>
+    <p id="setupNotice" class="setup-notice" role="status" hidden></p>
+    <section class="panel controls" aria-label="Playback controls">
+        <div class="selectors">
+            <div><label for="soundEngine">Sound</label><select id="soundEngine"></select></div>
+            <div><label for="triggerMode">Trigger mode</label><select id="triggerMode">
+                <option value="combined">Listen + timer</option><option value="listen">Listen only</option><option value="timer">Timer</option>
+            </select></div>
+        </div>
+        <div class="actions"><button id="startButton" type="button" class="primary">Start listening + timer</button><button id="playButton" type="button">Play now</button><button id="stopButton" type="button" disabled>Stop</button></div>
+        <p class="hint">Start activates your selected mode. Play now starts a sound immediately. Stop also turns off the mic.</p>
+    </section>
+    <section class="panel playback" aria-labelledby="engineTitle">
+        <div class="playback-heading"><h2 id="engineTitle" tabindex="-1">Yappy dog</h2><span id="phase" class="badge">Ready</span></div>
+        <p id="sessionStatus" role="status">Ready. Choose a sound and press Play.</p><p id="soundStatus" role="status" class="hint"></p>
+        <div class="statistics"><div><span class="stat-label">Cycle time remaining</span><strong id="countdown">—</strong></div><div><span class="stat-label">Sessions started</span><strong id="sessionCount">0</strong></div><img id="dogAnimation" src="resources/images/yapping.gif" alt="" width="52" height="52" hidden></div>
+        <div class="run-clock">
+            <span class="stat-label">Time until stop</span><strong id="runCountdown" role="timer">01:00:00</strong>
+            <div class="run-actions">
+                <button id="addTen" type="button">Add 10 min</button><button id="addHour" type="button">Add 1 hour</button>
+                <button id="reduceTen" type="button">Reduce 10 min</button><button id="reduceHour" type="button">Reduce 1 hour</button>
             </div>
+            <p id="rotationStatus" class="hint"></p>
         </div>
-    </div>
-
-    <div id="floatingContainerRight" class="d-none">
-        <div id="innerContainer">
-            <div class="input-container">
-                <label for="thresholddBField" class="d-none form-label side-bars-elements">Threshold dB</label>
-                <input id="thresholddBField" type="number" class="d-none form-control side-bars-elements" placeholder="Enter Threshold dB">
+    </section>
+    <section class="panel settings" aria-labelledby="settingsTitle">
+        <h2 id="settingsTitle">Timing &amp; input</h2>
+        <form id="settingsForm" novalidate>
+            <div class="settings-grid">
+                <div><label for="minSessionSec">Minimum session (seconds)</label><input id="minSessionSec" type="number" min="0.1" max="3600" step="0.1" aria-describedby="minSessionSecError"><small id="minSessionSecError" class="error"></small></div>
+                <div><label for="maxSessionSec">Maximum session (seconds)</label><input id="maxSessionSec" type="number" min="0.1" max="3600" step="0.1" aria-describedby="maxSessionSecError"><small id="maxSessionSecError" class="error"></small></div>
+                <div><label for="minWaitSec">Minimum cooldown (seconds)</label><input id="minWaitSec" type="number" min="0.1" max="86400" step="0.1" aria-describedby="minWaitSecError"><small id="minWaitSecError" class="error"></small></div>
+                <div><label for="maxWaitSec">Maximum cooldown (seconds)</label><input id="maxWaitSec" type="number" min="0.1" max="86400" step="0.1" aria-describedby="maxWaitSecError"><small id="maxWaitSecError" class="error"></small></div>
+                <div><label for="threshold">Input threshold (1–100)</label><input id="threshold" type="number" min="1" max="100" step="1" aria-describedby="thresholdError"><small id="thresholdError" class="error"></small></div>
             </div>
+            <div class="form-actions"><button type="submit">Apply settings</button><p id="settingsStatus" role="status" class="hint"></p></div>
+        </form>
+        <div id="inputPanel" hidden>
+            <h3>Relative microphone level</h3><meter id="inputLevel" min="0" max="100" value="0" aria-label="Relative microphone level"></meter>
+            <p><output id="levelValue">0 / 100</output> · Recent average: <span id="averageValue">0</span> · Activity: <span id="moodValue">Low</span></p>
+            <p class="hint">Relative input, not calibrated dB. Stays on this device. Listening decisions pause during sounds; permission is requested when it starts.</p>
         </div>
-    </div>
-
-    <div id="floatingMoodContainer" class="d-none">
-        <div id="floatingMoodContainerLeft">
-            <div id="floatingMoodContainerLeftUp"></div>
-            <div id="floatingMoodContainerLeftDown"></div>
-        </div>
-        <div id="floatingMoodContainerRight"></div>
-    </div>
-    
-    <!-- Canvas Container -->
-    <div id="canvasContainer" class="d-none">
-        <!-- Button Row -->
-        <div id="buttonRow" class="d-flex justify-content-center mb-3">
-            <button id="yapButton" class="btn-button-row btn btn-success">Yap!</button>
-            <button id="stopButton" class="btn-button-row btn btn-danger">Stop!</button>
-            <button id="micModeToggleButton" class="btn-button-row btn btn-danger">Listen Mode</button>
-            <button id="onlyMicToggleButton" class="btn-button-row btn btn-secondary">Only Mic</button>
-        </div>
-        <!-- Canvas Row -->
-        <div class="d-flex justify-content-center">
-            <canvas id="canvas"></canvas>
-        </div>
-    </div>
-
-    <script type="module" src="capacitor.js"></script>
-    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.4.4/lz-string.min.js"></script>
-
-    <script type="module" src="game.js"></script>
-    <script type="module" src="localization.js"></script>
-    <script type="module" src="constantsAndGlobalVars.js"></script>
-    <script type="module" src="ui.js"></script>
+    </section>
+    <footer>Add tool recordings anytime. Missing samples appear in the playback status.</footer>
+</main>
+<script type="module" src="ui.js"></script>
 </body>
 </html>

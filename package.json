@@ -5,7 +5,8 @@
     "scripts": {
         "start": "node server.js",
         "build": "node build.js",
-        "build:android": "npm run build && npx cap add android && npx cap sync android && npx cap open android"
+        "test": "node --experimental-vm-modules --test tests/*.test.cjs",
+        "build:android": "npm run build && npx cap sync android && npx cap open android"
     },
     "dependencies": {
         "@capacitor-community/media": "^7.0.0",

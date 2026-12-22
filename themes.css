@@ -1,0 +1,169 @@
+/* Complete palettes keep text, controls, status, and focus readable together. */
+:root,
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --page-bg: #101519;
+    --panel-bg: #192127;
+    --control-bg: #222f38;
+    --control-hover: #354954;
+    --text: #e9edf0;
+    --muted: #aebcc4;
+    --border: #52636e;
+    --control-border: #748792;
+    --accent: #a3e3c9;
+    --accent-text: #102b21;
+    --accent-hover: #c8f4e2;
+    --badge-bg: #2d414b;
+    --badge-text: #cae6ef;
+    --playing-bg: #204b3b;
+    --playing-text: #b7f4d9;
+    --error-bg: #59362e;
+    --error-text: #ffd6c9;
+    --danger: #ffb9a6;
+    --focus: #c5f2df;
+    --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+:root[data-theme="fire"] {
+    color-scheme: dark;
+    --page-bg: #1c1110;
+    --panel-bg: #2c1916;
+    --control-bg: #3b2420;
+    --control-hover: #503028;
+    --text: #fff0e4;
+    --muted: #d7b8a7;
+    --border: #715046;
+    --control-border: #a87d6c;
+    --accent: #ffb078;
+    --accent-text: #341709;
+    --accent-hover: #ffd0a3;
+    --badge-bg: #553026;
+    --badge-text: #ffe0c2;
+    --playing-bg: #55341b;
+    --playing-text: #ffe7bb;
+    --error-bg: #56251f;
+    --error-text: #ffd4c5;
+    --danger: #ffbaa8;
+    --focus: #ffd39e;
+    --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+:root[data-theme="earth"] {
+    color-scheme: dark;
+    --page-bg: #201d15;
+    --panel-bg: #2e2a1f;
+    --control-bg: #3e3828;
+    --control-hover: #514b36;
+    --text: #f6efdb;
+    --muted: #c9c0a2;
+    --border: #716950;
+    --control-border: #a99b74;
+    --accent: #d8bf76;
+    --accent-text: #2e250b;
+    --accent-hover: #ead59c;
+    --badge-bg: #4c442c;
+    --badge-text: #f6e5ae;
+    --playing-bg: #3e472a;
+    --playing-text: #deefbc;
+    --error-bg: #56352b;
+    --error-text: #ffd8c2;
+    --danger: #ffbaa0;
+    --focus: #eddaa4;
+    --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+:root[data-theme="forest"] {
+    color-scheme: dark;
+    --page-bg: #101d16;
+    --panel-bg: #182d21;
+    --control-bg: #203d2c;
+    --control-hover: #2c513b;
+    --text: #e8f6e9;
+    --muted: #aecbb6;
+    --border: #4e715a;
+    --control-border: #7ca68a;
+    --accent: #98dba4;
+    --accent-text: #102a17;
+    --accent-hover: #bfefc7;
+    --badge-bg: #294936;
+    --badge-text: #d4efdc;
+    --playing-bg: #235b35;
+    --playing-text: #c9f8d3;
+    --error-bg: #58312d;
+    --error-text: #ffddd3;
+    --danger: #ffb6a4;
+    --focus: #b8ecc2;
+    --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+:root[data-theme="ice"] {
+    color-scheme: light;
+    --page-bg: #eef8ff;
+    --panel-bg: #ffffff;
+    --control-bg: #e7f2fb;
+    --control-hover: #d4e7f6;
+    --text: #15384b;
+    --muted: #45677b;
+    --border: #adc4d3;
+    --control-border: #6d8fa5;
+    --accent: #126a91;
+    --accent-text: #ffffff;
+    --accent-hover: #095476;
+    --badge-bg: #d5eafa;
+    --badge-text: #1b4d6a;
+    --playing-bg: #d8efeb;
+    --playing-text: #174a43;
+    --error-bg: #fbe7e3;
+    --error-text: #7d2923;
+    --danger: #9c3125;
+    --focus: #065f8a;
+    --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+:root[data-theme="light"] {
+    color-scheme: light;
+    --page-bg: #f1f3f6;
+    --panel-bg: #ffffff;
+    --control-bg: #f6f7f9;
+    --control-hover: #e3e8ef;
+    --text: #202c3b;
+    --muted: #536172;
+    --border: #b7c2cf;
+    --control-border: #7b8899;
+    --accent: #285cc3;
+    --accent-text: #ffffff;
+    --accent-hover: #194697;
+    --badge-bg: #e1e8f4;
+    --badge-text: #324e7e;
+    --playing-bg: #ddf0e5;
+    --playing-text: #20533a;
+    --error-bg: #fbe5e3;
+    --error-text: #852d27;
+    --danger: #b13529;
+    --focus: #214fad;
+    --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+:root[data-theme="terminal"] {
+    color-scheme: dark;
+    --page-bg: #030a05;
+    --panel-bg: #07140c;
+    --control-bg: #0a2012;
+    --control-hover: #12351f;
+    --text: #bcffd1;
+    --muted: #7bcb94;
+    --border: #326a44;
+    --control-border: #4d9a65;
+    --accent: #7af49f;
+    --accent-text: #05200d;
+    --accent-hover: #acfbc4;
+    --badge-bg: #153c23;
+    --badge-text: #b6ffd0;
+    --playing-bg: #1b512d;
+    --playing-text: #c6ffda;
+    --error-bg: #391c1b;
+    --error-text: #ffc8b9;
+    --danger: #ffb3a4;
+    --focus: #a1ffc1;
+    --font: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
