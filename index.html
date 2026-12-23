@@ -1,121 +1,127 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="terminal">
+<html lang="en" data-theme="friendly">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Noise Generator</title>
+    <title data-i18n="Sorry Neighbour!">Sorry Neighbour!</title>
     <link rel="stylesheet" href="themes.css">
     <link rel="stylesheet" href="styles.css">
-    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="cartoon.css">
+    <link rel="icon" href="resources/images/favicon.ico" sizes="32x32 48x48 64x64">
+    <link rel="icon" type="image/png" href="resources/images/favicon.png" sizes="64x64">
 </head>
 <body data-view="setup">
 <header class="app-header shell">
-    <div><p class="eyebrow">Sample-driven sound</p><h1>Noise Generator</h1></div>
     <div id="mainUtilities" class="main-utilities" hidden>
-        <div class="theme-select"><label for="themeSelect">Theme</label><select id="themeSelect"></select></div>
-        <button id="openSetup" type="button">Setup wizard</button>
+        <div class="theme-select"><label for="languageSelect" data-i18n="Language">Language</label><select id="languageSelect"><option value="en">English</option><option value="es">Español</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="pt">Português</option></select></div><div class="theme-select"><label for="themeSelect" data-i18n="Appearance">Appearance</label><select id="themeSelect"></select></div>
+        <button id="openSetup" type="button" data-i18n="Setup wizard">Setup wizard</button>
     </div>
 </header>
+<aside class="cartoon-hero shell" aria-hidden="true">
+    <div class="cartoon-hero-copy"><strong data-i18n="Sorry Neighbour!">Sorry Neighbour!</strong><span class="cartoon-hero-caption" data-i18n="Pick a sound and make some noise!">Pick a sound and make some noise!</span></div>
+    <img src="resources/images/cartoon-mascot.png" alt="" width="150" height="150">
+</aside>
+<section id="languageSetup" class="shell panel language-setup"><label for="setupLanguage" data-i18n="Language">Language</label><select id="setupLanguage"><option value="en">English</option><option value="es">Español</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="pt">Português</option></select></section>
 <section id="setupWizard" class="wizard shell panel" aria-labelledby="setupTitle">
     <div class="wizard-heading">
         <div><p class="eyebrow" id="setupStepText" role="status">Step 1 of 3</p><h2 id="setupTitle" tabindex="-1">Choose your sound &amp; mode</h2><p id="setupDescription" class="hint">A few quick choices, then you're ready.</p></div>
-        <button id="skipSetup" type="button" class="quiet-button">Skip to main screen</button>
+        <button id="skipSetup" type="button" class="quiet-button" data-i18n="Skip to main screen">Skip to main screen</button>
     </div>
-    <ol class="setup-progress" aria-label="Setup progress">
-        <li id="setupProgress0" aria-current="step"><span>1</span> Sound &amp; mode</li>
-        <li id="setupProgress1"><span>2</span> Timing &amp; sensitivity</li>
-        <li id="setupProgress2"><span>3</span> Theme &amp; review</li>
-        <li id="setupProgress3"><span>4</span> Run duration</li>
+    <ol class="setup-progress" aria-label="Setup progress" data-i18n-aria="Setup progress">
+        <li id="setupProgress0" aria-current="step"><span>1</span> <span data-i18n="Sound &amp; mode">Sound &amp; mode</span></li>
+        <li id="setupProgress1"><span>2</span> <span data-i18n="Timing &amp; sensitivity">Timing &amp; sensitivity</span></li>
+        <li id="setupProgress2"><span>3</span> <span data-i18n="Theme &amp; review">Theme &amp; review</span></li>
+        <li id="setupProgress3"><span>4</span> <span data-i18n="Run duration">Run duration</span></li>
     </ol>
     <form id="setupForm" novalidate>
-        <section id="setupStep0" class="setup-step" aria-label="Sound and mode">
+        <section id="setupStep0" class="setup-step" aria-label="Sound and mode" data-i18n-aria="Sound and mode">
             <div class="setup-choices">
-                <div><label for="setupSound">Sound maker</label><select id="setupSound"></select><p id="setupSoundHint" class="hint"></p></div>
-                <div><label for="setupMode">How should it react?</label><select id="setupMode">
-                    <option value="combined">Listen + timer</option><option value="listen">Listen only</option><option value="timer">Timer</option>
+                <div><label for="setupSound" data-i18n="Sound maker">Sound maker</label><select id="setupSound"></select><div id="setupCartoonSounds" class="cartoon-sounds" role="group" aria-label="Sound maker" data-i18n-aria="Sound maker"></div><p id="setupSoundHint" class="hint"></p></div>
+                <div><label for="setupMode" data-i18n="How should it react?">How should it react?</label><select id="setupMode">
+                    <option value="combined" data-i18n="Listen + timer">Listen + timer</option><option value="listen" data-i18n="Listen only">Listen only</option><option value="timer" data-i18n="Timer">Timer</option>
                 </select><p id="setupModeHint" class="hint"></p></div>
             </div>
-            <p class="setup-note">You can change both choices on the main screen whenever you like.</p>
+            <p class="setup-note" data-i18n="You can change both choices on the main screen whenever you like.">You can change both choices on the main screen whenever you like.</p>
         </section>
-        <section id="setupStep1" class="setup-step" aria-label="Timing and sensitivity" hidden>
-            <div class="section-heading"><p class="hint">Recommended values are ready. Adjust them to suit your space.</p><button id="useRecommended" type="button" class="quiet-button">Use recommended settings</button></div>
+        <section id="setupStep1" class="setup-step" aria-label="Timing and sensitivity" data-i18n-aria="Timing and sensitivity" hidden>
+            <div class="section-heading"><p class="hint" data-i18n="Recommended values are ready. Adjust them to suit your space.">Recommended values are ready. Adjust them to suit your space.</p><button id="useRecommended" type="button" class="quiet-button" data-i18n="Use recommended settings">Use recommended settings</button></div>
             <div class="settings-grid setup-settings">
-                <div><label for="setup-minSessionSec">Minimum session (seconds)</label><input id="setup-minSessionSec" type="number" min="0.1" max="3600" step="0.1" aria-describedby="setup-minSessionSecError"><small id="setup-minSessionSecError" class="error"></small></div>
-                <div><label for="setup-maxSessionSec">Maximum session (seconds)</label><input id="setup-maxSessionSec" type="number" min="0.1" max="3600" step="0.1" aria-describedby="setup-maxSessionSecError"><small id="setup-maxSessionSecError" class="error"></small></div>
-                <div><label for="setup-minWaitSec">Minimum cooldown (seconds)</label><input id="setup-minWaitSec" type="number" min="0.1" max="86400" step="0.1" aria-describedby="setup-minWaitSecError"><small id="setup-minWaitSecError" class="error"></small></div>
-                <div><label for="setup-maxWaitSec">Maximum cooldown (seconds)</label><input id="setup-maxWaitSec" type="number" min="0.1" max="86400" step="0.1" aria-describedby="setup-maxWaitSecError"><small id="setup-maxWaitSecError" class="error"></small></div>
-                <div><label for="setup-threshold">Input threshold (1–100)</label><input id="setup-threshold" type="number" min="1" max="100" step="1" aria-describedby="setup-thresholdError"><small id="setup-thresholdError" class="error"></small></div>
+                <div><label for="setup-minSessionSec" data-i18n="Minimum session (seconds)">Minimum session (seconds)</label><input id="setup-minSessionSec" type="number" min="0.1" max="3600" step="0.1" aria-describedby="setup-minSessionSecError"><small id="setup-minSessionSecError" class="error"></small></div>
+                <div><label for="setup-maxSessionSec" data-i18n="Maximum session (seconds)">Maximum session (seconds)</label><input id="setup-maxSessionSec" type="number" min="0.1" max="3600" step="0.1" aria-describedby="setup-maxSessionSecError"><small id="setup-maxSessionSecError" class="error"></small></div>
+                <div><label for="setup-minWaitSec" data-i18n="Minimum cooldown (seconds)">Minimum cooldown (seconds)</label><input id="setup-minWaitSec" type="number" min="0.1" max="86400" step="0.1" aria-describedby="setup-minWaitSecError"><small id="setup-minWaitSecError" class="error"></small></div>
+                <div><label for="setup-maxWaitSec" data-i18n="Maximum cooldown (seconds)">Maximum cooldown (seconds)</label><input id="setup-maxWaitSec" type="number" min="0.1" max="86400" step="0.1" aria-describedby="setup-maxWaitSecError"><small id="setup-maxWaitSecError" class="error"></small></div>
+                <div><label for="setup-threshold" data-i18n="Input threshold (1–100)">Input threshold (1–100)</label><input id="setup-threshold" type="number" min="1" max="100" step="1" aria-describedby="setup-thresholdError"><small id="setup-thresholdError" class="error"></small></div>
             </div>
-            <p class="hint">Lower thresholds react to quieter input. Your sensitive 0–100 input scale is active. Timer mode uses only the timing settings.</p>
+            <p class="hint" data-i18n="Lower thresholds react to quieter input. Your sensitive 0–100 input scale is active. Timer mode uses only the timing settings.">Lower thresholds react to quieter input. Your sensitive 0–100 input scale is active. Timer mode uses only the timing settings.</p>
         </section>
-        <section id="setupStep2" class="setup-step" aria-label="Theme and review" hidden>
-            <fieldset class="theme-fieldset"><legend>Choose a theme</legend><div id="setupThemes" class="theme-grid"></div></fieldset>
-            <div class="setup-summary" aria-label="Your setup"><div><span class="stat-label">Sound &amp; mode</span><p id="setupSummarySound"></p></div><div><span class="stat-label">Rhythm</span><p id="setupSummaryTiming"></p></div><div><span class="stat-label">What happens next</span><p id="setupSummaryStart"></p></div></div>
+        <section id="setupStep2" class="setup-step" aria-label="Theme and review" data-i18n-aria="Theme and review" hidden>
+            <fieldset class="theme-fieldset"><legend data-i18n="Choose a theme">Choose a theme</legend><div id="setupThemes" class="theme-grid"></div></fieldset>
+            <div class="setup-summary" aria-label="Your setup" data-i18n-aria="Your setup"><div><span class="stat-label" data-i18n="Sound &amp; mode">Sound &amp; mode</span><p id="setupSummarySound"></p></div><div><span class="stat-label" data-i18n="Rhythm">Rhythm</span><p id="setupSummaryTiming"></p></div><div><span class="stat-label" data-i18n="What happens next">What happens next</span><p id="setupSummaryStart"></p></div></div>
         </section>
-        <section id="setupStep3" class="setup-step" aria-label="Overall run and sound rotation" hidden>
+        <section id="setupStep3" class="setup-step" aria-label="Overall run and sound rotation" data-i18n-aria="Overall run and sound rotation" hidden>
             <div class="run-fields">
-                <div><label for="runDuration">Stop after (seconds)</label><input id="runDuration" type="number" min="1" step="1" aria-describedby="runDurationError"><small id="runDurationError" class="error"></small></div>
-                <label class="check-option"><input id="rotationEnabled" type="checkbox"> Rotate sound types</label>
+                <div><label for="runDuration" data-i18n="Stop after (seconds)">Stop after (seconds)</label><input id="runDuration" type="number" min="1" step="1" aria-describedby="runDurationError"><small id="runDurationError" class="error"></small></div>
+                <label class="check-option"><input id="rotationEnabled" type="checkbox"> <span data-i18n="Rotate sound types">Rotate sound types</span></label>
             </div>
             <fieldset id="rotationFields" class="rotation-fields" disabled>
-                <legend>Sound rotation</legend>
+                <legend data-i18n="Sound rotation">Sound rotation</legend>
                 <div class="run-fields">
-                    <div><label for="minRotation">Minimum rotation time (seconds)</label><input id="minRotation" type="number" min="1" step="1" aria-describedby="minRotationError"><small id="minRotationError" class="error"></small></div>
-                    <div><label for="maxRotation">Maximum rotation time (seconds)</label><input id="maxRotation" type="number" min="1" step="1" aria-describedby="maxRotationError"><small id="maxRotationError" class="error"></small></div>
+                    <div><label for="minRotation" data-i18n="Minimum rotation time (seconds)">Minimum rotation time (seconds)</label><input id="minRotation" type="number" min="1" step="1" aria-describedby="minRotationError"><small id="minRotationError" class="error"></small></div>
+                    <div><label for="maxRotation" data-i18n="Maximum rotation time (seconds)">Maximum rotation time (seconds)</label><input id="maxRotation" type="number" min="1" step="1" aria-describedby="maxRotationError"><small id="maxRotationError" class="error"></small></div>
                 </div>
-                <p class="hint">Choose at least two sounds to include in random rotation.</p>
-                <div id="rotationSounds" class="rotation-sounds" role="group" aria-label="Sounds included in rotation" aria-describedby="rotationSoundsError"></div><small id="rotationSoundsError" class="error"></small>
+                <p class="hint" data-i18n="Choose at least two sounds to include in random rotation.">Choose at least two sounds to include in random rotation.</p>
+                <div id="rotationSounds" class="rotation-sounds" role="group" aria-label="Sounds included in rotation" data-i18n-aria="Sounds included in rotation" aria-describedby="rotationSoundsError"></div><small id="rotationSoundsError" class="error"></small>
             </fieldset>
-            <p class="hint">The overall timer includes sound sessions and cooldowns. With rotation off, the selected sound stays active.</p>
+            <p class="hint" data-i18n="The overall timer includes sound sessions and cooldowns. With rotation off, the selected sound stays active.">The overall timer includes sound sessions and cooldowns. With rotation off, the selected sound stays active.</p>
         </section>
         <p id="setupStatus" class="error" role="status"></p>
-        <div class="wizard-actions"><button id="setupBack" type="button" disabled>Back</button><p class="hint">Continue or skip to activate your selected mode.</p><button id="setupNext" type="submit" class="primary">Next</button></div>
+        <div class="wizard-actions"><button id="setupBack" type="button" disabled data-i18n="Back">Back</button><p class="hint" data-i18n="Continue or skip to activate your selected mode.">Continue or skip to activate your selected mode.</p><button id="setupNext" type="submit" class="primary" data-i18n="Next">Next</button></div>
     </form>
 </section>
 <main id="mainScreen" class="app" hidden>
     <p id="setupNotice" class="setup-notice" role="status" hidden></p>
-    <section class="panel controls" aria-label="Playback controls">
+    <section class="panel controls" aria-label="Playback controls" data-i18n-aria="Playback controls">
         <div class="selectors">
-            <div><label for="soundEngine">Sound</label><select id="soundEngine"></select></div>
-            <div><label for="triggerMode">Trigger mode</label><select id="triggerMode">
-                <option value="combined">Listen + timer</option><option value="listen">Listen only</option><option value="timer">Timer</option>
+            <div><label for="soundEngine" data-i18n="Sound">Sound</label><select id="soundEngine"></select><div id="mainCartoonSounds" class="cartoon-sounds" role="group" aria-label="Sound" data-i18n-aria="Sound"></div></div>
+            <div><label for="triggerMode" data-i18n="Trigger mode">Trigger mode</label><select id="triggerMode">
+                <option value="combined" data-i18n="Listen + timer">Listen + timer</option><option value="listen" data-i18n="Listen only">Listen only</option><option value="timer" data-i18n="Timer">Timer</option>
             </select></div>
         </div>
-        <div class="actions"><button id="startButton" type="button" class="primary">Start listening + timer</button><button id="playButton" type="button">Play now</button><button id="stopButton" type="button" disabled>Stop</button></div>
-        <p class="hint">Start activates your selected mode. Play now starts a sound immediately. Stop also turns off the mic.</p>
+        <div class="actions"><button id="startButton" type="button" class="primary" data-i18n="Start listening + timer">Start listening + timer</button><button id="playButton" type="button" data-i18n="Play now">Play now</button><button id="stopButton" type="button" disabled data-i18n="Stop">Stop</button></div>
+        <p class="hint" data-i18n="Start activates your selected mode. Play now starts a sound immediately. Stop also turns off the mic.">Start activates your selected mode. Play now starts a sound immediately. Stop also turns off the mic.</p>
     </section>
     <section class="panel playback" aria-labelledby="engineTitle">
-        <div class="playback-heading"><h2 id="engineTitle" tabindex="-1">Yappy dog</h2><span id="phase" class="badge">Ready</span></div>
-        <p id="sessionStatus" role="status">Ready. Choose a sound and press Play.</p><p id="soundStatus" role="status" class="hint"></p>
-        <div class="statistics"><div><span class="stat-label">Cycle time remaining</span><strong id="countdown">—</strong></div><div><span class="stat-label">Sessions started</span><strong id="sessionCount">0</strong></div><img id="dogAnimation" src="resources/images/yapping.gif" alt="" width="52" height="52" hidden></div>
+        <div class="playback-heading"><h2 id="engineTitle" tabindex="-1" data-i18n="Yappy dog">Yappy dog</h2><span id="phase" class="badge" data-i18n="Ready">Ready</span></div>
+        <p id="sessionStatus" role="status" data-i18n="Ready. Choose a sound and press Play.">Ready. Choose a sound and press Play.</p><p id="soundStatus" role="status" class="hint"></p>
+        <div class="statistics"><div><span class="stat-label" data-i18n="Cycle time remaining">Cycle time remaining</span><strong id="countdown">—</strong></div><div><span class="stat-label" data-i18n="Sessions started">Sessions started</span><strong id="sessionCount">0</strong></div><img id="dogAnimation" src="resources/images/yapping.gif" alt="" width="52" height="52" hidden></div>
         <div class="run-clock">
-            <span class="stat-label">Time until stop</span><strong id="runCountdown" role="timer">01:00:00</strong>
+            <span class="stat-label" data-i18n="Time until stop">Time until stop</span><strong id="runCountdown" role="timer">01:00:00</strong>
             <div class="run-actions">
-                <button id="addTen" type="button">Add 10 min</button><button id="addHour" type="button">Add 1 hour</button>
-                <button id="reduceTen" type="button">Reduce 10 min</button><button id="reduceHour" type="button">Reduce 1 hour</button>
+                <button id="addTen" type="button" data-i18n="Add 10 min">Add 10 min</button><button id="addHour" type="button" data-i18n="Add 1 hour">Add 1 hour</button>
+                <button id="reduceTen" type="button" data-i18n="Reduce 10 min">Reduce 10 min</button><button id="reduceHour" type="button" data-i18n="Reduce 1 hour">Reduce 1 hour</button>
             </div>
             <p id="rotationStatus" class="hint"></p>
         </div>
     </section>
     <section class="panel settings" aria-labelledby="settingsTitle">
-        <h2 id="settingsTitle">Timing &amp; input</h2>
+        <h2 id="settingsTitle" data-i18n="Timing &amp; input">Timing &amp; input</h2>
         <form id="settingsForm" novalidate>
             <div class="settings-grid">
-                <div><label for="minSessionSec">Minimum session (seconds)</label><input id="minSessionSec" type="number" min="0.1" max="3600" step="0.1" aria-describedby="minSessionSecError"><small id="minSessionSecError" class="error"></small></div>
-                <div><label for="maxSessionSec">Maximum session (seconds)</label><input id="maxSessionSec" type="number" min="0.1" max="3600" step="0.1" aria-describedby="maxSessionSecError"><small id="maxSessionSecError" class="error"></small></div>
-                <div><label for="minWaitSec">Minimum cooldown (seconds)</label><input id="minWaitSec" type="number" min="0.1" max="86400" step="0.1" aria-describedby="minWaitSecError"><small id="minWaitSecError" class="error"></small></div>
-                <div><label for="maxWaitSec">Maximum cooldown (seconds)</label><input id="maxWaitSec" type="number" min="0.1" max="86400" step="0.1" aria-describedby="maxWaitSecError"><small id="maxWaitSecError" class="error"></small></div>
-                <div><label for="threshold">Input threshold (1–100)</label><input id="threshold" type="number" min="1" max="100" step="1" aria-describedby="thresholdError"><small id="thresholdError" class="error"></small></div>
+                <div><label for="minSessionSec" data-i18n="Minimum session (seconds)">Minimum session (seconds)</label><input id="minSessionSec" type="number" min="0.1" max="3600" step="0.1" aria-describedby="minSessionSecError"><small id="minSessionSecError" class="error"></small></div>
+                <div><label for="maxSessionSec" data-i18n="Maximum session (seconds)">Maximum session (seconds)</label><input id="maxSessionSec" type="number" min="0.1" max="3600" step="0.1" aria-describedby="maxSessionSecError"><small id="maxSessionSecError" class="error"></small></div>
+                <div><label for="minWaitSec" data-i18n="Minimum cooldown (seconds)">Minimum cooldown (seconds)</label><input id="minWaitSec" type="number" min="0.1" max="86400" step="0.1" aria-describedby="minWaitSecError"><small id="minWaitSecError" class="error"></small></div>
+                <div><label for="maxWaitSec" data-i18n="Maximum cooldown (seconds)">Maximum cooldown (seconds)</label><input id="maxWaitSec" type="number" min="0.1" max="86400" step="0.1" aria-describedby="maxWaitSecError"><small id="maxWaitSecError" class="error"></small></div>
+                <div><label for="threshold" data-i18n="Input threshold (1–100)">Input threshold (1–100)</label><input id="threshold" type="number" min="1" max="100" step="1" aria-describedby="thresholdError"><small id="thresholdError" class="error"></small></div>
             </div>
-            <div class="form-actions"><button type="submit">Apply settings</button><p id="settingsStatus" role="status" class="hint"></p></div>
+            <div class="form-actions"><button type="submit" data-i18n="Apply settings">Apply settings</button><p id="settingsStatus" role="status" class="hint"></p></div>
         </form>
         <div id="inputPanel" hidden>
-            <h3>Relative microphone level</h3><meter id="inputLevel" min="0" max="100" value="0" aria-label="Relative microphone level"></meter>
-            <p><output id="levelValue">0 / 100</output> · Recent average: <span id="averageValue">0</span> · Activity: <span id="moodValue">Low</span></p>
-            <p class="hint">Relative input, not calibrated dB. Stays on this device. Listening decisions pause during sounds; permission is requested when it starts.</p>
+            <h3 data-i18n="Relative microphone level">Relative microphone level</h3><meter id="inputLevel" min="0" max="100" value="0" aria-label="Relative microphone level" data-i18n-aria="Relative microphone level"></meter>
+            <p><output id="levelValue">0 / 100</output> · <span data-i18n="Recent average">Recent average</span>: <span id="averageValue">0</span> · <span data-i18n="Activity">Activity</span>: <span id="moodValue" data-i18n="Low">Low</span></p>
+            <p class="hint" data-i18n="Relative input, not calibrated dB. Stays on this device. Listening decisions pause during sounds; permission is requested when it starts.">Relative input, not calibrated dB. Stays on this device. Listening decisions pause during sounds; permission is requested when it starts.</p>
         </div>
     </section>
-    <footer>Add tool recordings anytime. Missing samples appear in the playback status.</footer>
+    <footer data-i18n="Add tool recordings anytime. Missing samples appear in the playback status.">Add tool recordings anytime. Missing samples appear in the playback status.</footer>
 </main>
 <script type="module" src="ui.js"></script>
 </body>

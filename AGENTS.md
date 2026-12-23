@@ -1,4 +1,4 @@
-# Noise Generator engineering instructions
+# Sorry Neighbour! engineering instructions
 
 ## Session start and finish
 

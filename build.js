@@ -4,7 +4,7 @@ const path = require('node:path');
 const RUNTIME_FILES = Object.freeze([
     'index.html', 'styles.css', 'ui.js', 'game.js', 'constantsAndGlobalVars.js',
     'soundCatalog.js', 'soundPlayer.js', 'inputMonitor.js',
-    'setup.js', 'runPlan.js', 'themes.js', 'themes.css', 'LICENSE'
+    'setup.js', 'runPlan.js', 'themes.js', 'webI18n.js', 'translations.js', 'themes.css', 'cartoon.css', 'LICENSE'
 ]);
 
 async function build(rootDir = __dirname) {

@@ -16,11 +16,11 @@ async function packageDesktop() {
         await fs.cp(path.join(root, 'www'), path.join(stage, 'www'), { recursive: true });
         const { version } = require('../package.json');
         await fs.writeFile(path.join(stage, 'package.json'), JSON.stringify({
-            name: 'noise-generator', productName: 'Noise Generator', version, main: 'electron/main.cjs'
+            name: 'sorry-neighbour', productName: 'Sorry Neighbour!', version, main: 'electron/main.cjs'
         }));
         const { packager } = await import('@electron/packager');
         return await packager({
-            dir: stage, out: path.join(root, 'desktop-release'), name: 'Noise Generator',
+            dir: stage, out: path.join(root, 'desktop-release'), name: 'Sorry Neighbour!',
             platform: 'darwin', arch: process.arch, electronVersion: require('electron/package.json').version,
             ...(process.env.ELECTRON_ZIP_DIR ? { electronZipDir: process.env.ELECTRON_ZIP_DIR } : {}),
             appBundleId: 'com.leigh.noisegenerator', asar: true, overwrite: false,
@@ -31,8 +31,8 @@ async function packageDesktop() {
                     entitlements: ['com.apple.security.cs.allow-jit', 'com.apple.security.device.audio-input']
                 })
             },
-            extendInfo: { NSMicrophoneUsageDescription: 'Noise Generator uses the microphone to trigger sound sessions when listening is enabled.' },
-            extendHelperInfo: { NSMicrophoneUsageDescription: 'Noise Generator uses the microphone to trigger sound sessions when listening is enabled.' }
+            extendInfo: { NSMicrophoneUsageDescription: 'Sorry Neighbour! uses the microphone to trigger sound sessions when listening is enabled.' },
+            extendHelperInfo: { NSMicrophoneUsageDescription: 'Sorry Neighbour! uses the microphone to trigger sound sessions when listening is enabled.' }
         });
     } finally {
         await fs.rm(stage, { recursive: true, force: true });

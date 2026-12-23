@@ -3,7 +3,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const { RUNTIME_FILES } = require('./build.js');
 
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.mp3': 'audio/mpeg', '.png': 'image/png', '.gif': 'image/gif', '.webp': 'image/webp' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.mp3': 'audio/mpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.gif': 'image/gif', '.webp': 'image/webp' };
 
 function createAppServer(rootDir = __dirname) {
     return http.createServer(async (request, response) => {
@@ -31,7 +31,7 @@ if (require.main === module) {
     else {
         const server = createAppServer();
         server.on('error', error => { console.error('Server failed:', error.message); process.exitCode = 1; });
-        server.listen(port, '127.0.0.1', () => console.log(`Noise Generator: http://127.0.0.1:${port}`));
+        server.listen(port, '127.0.0.1', () => console.log(`Sorry Neighbour!: http://127.0.0.1:${port}`));
     }
 }
 

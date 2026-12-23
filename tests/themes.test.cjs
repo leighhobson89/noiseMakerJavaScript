@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const expectedIds = ['fire', 'earth', 'forest', 'ice', 'light', 'dark', 'terminal'];
+const expectedIds = ['friendly', 'fire', 'earth', 'forest', 'ice', 'light', 'dark', 'terminal'];
 const css = fs.readFileSync(path.resolve(__dirname, '..', 'themes.css'), 'utf8');
 
 async function loadThemes(globals = {}) {
@@ -32,7 +32,7 @@ function contrast(a, b) {
     return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
 }
 
-test('all seven requested themes are available with immutable identities and labels', async () => {
+test('all eight requested themes are available with immutable identities and labels', async () => {
     const { THEMES } = await loadThemes();
     assert.deepEqual(Object.keys(THEMES), expectedIds);
     assert.ok(Object.isFrozen(THEMES));
@@ -52,8 +52,8 @@ test('themes can be applied to an explicit root and invalid IDs recover to Dark'
         assert.equal(root.dataset.phase, 'playing');
     }
     for (const invalid of ['unknown', '__proto__', 'constructor', undefined, null]) {
-        assert.equal(applyTheme(invalid, root), 'dark');
-        assert.equal(root.dataset.theme, 'dark');
+        assert.equal(applyTheme(invalid, root), 'friendly');
+        assert.equal(root.dataset.theme, 'friendly');
     }
 });
 
@@ -64,8 +64,8 @@ test('the default root is resolved lazily and module loading needs no document',
     const browser = await loadThemes({ document: { documentElement: root } });
     assert.equal(browser.applyTheme('ice'), 'ice');
     assert.equal(root.dataset.theme, 'ice');
-    assert.equal(browser.applyTheme('missing'), 'dark');
-    assert.equal(root.dataset.theme, 'dark');
+    assert.equal(browser.applyTheme('missing'), 'friendly');
+    assert.equal(root.dataset.theme, 'friendly');
 });
 
 test('every palette supplies the full shared token contract and an explicit scheme', () => {
@@ -73,11 +73,11 @@ test('every palette supplies the full shared token contract and an explicit sche
     for (const id of expectedIds) {
         const { tokens, scheme } = palette(id);
         assert.deepEqual(Object.keys(tokens).sort(), [...required].sort());
-        assert.equal(scheme, ['ice', 'light'].includes(id) ? 'light' : 'dark');
+        assert.equal(scheme, ['ice', 'light', 'friendly'].includes(id) ? 'light' : 'dark');
     }
     assert.match(css, /:root,\s*:root\[data-theme="dark"\]/);
     assert.match(palette('terminal').tokens.font, /monospace/);
-    assert.equal(new Set(expectedIds.map(id => palette(id).tokens['page-bg'])).size, 7);
+    assert.equal(new Set(expectedIds.map(id => palette(id).tokens['page-bg'])).size, 8);
 });
 
 test('palette text and status combinations meet WCAG normal-text contrast', () => {

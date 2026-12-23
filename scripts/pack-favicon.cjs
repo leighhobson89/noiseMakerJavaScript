@@ -1,0 +1,21 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const input = process.argv[2];
+const output = process.argv[3];
+if (!input || !output) throw new Error('Usage: node scripts/pack-favicon.cjs <render directory> <output.ico>');
+const sizes = [32, 48, 64];
+const images = sizes.map(size => fs.readFileSync(path.join(input, 'icon-' + size + '.png')));
+const header = Buffer.alloc(6 + 16 * sizes.length);
+header.writeUInt16LE(1, 2);
+header.writeUInt16LE(sizes.length, 4);
+let offset = header.length;
+images.forEach((image, index) => {
+    const entry = 6 + 16 * index;
+    header[entry] = header[entry + 1] = sizes[index];
+    header.writeUInt16LE(1, entry + 4);
+    header.writeUInt16LE(32, entry + 6);
+    header.writeUInt32LE(image.length, entry + 8);
+    header.writeUInt32LE(offset, entry + 12);
+    offset += image.length;
+});
+fs.writeFileSync(output, Buffer.concat([header, ...images]));

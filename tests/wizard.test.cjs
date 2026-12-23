@@ -24,6 +24,8 @@ function createDocument() {
         },
         dispatch(type) { for (const callback of listeners.get(type) || []) callback({ type }); },
         querySelectorAll(selector) {
+            if (selector === '[data-i18n]') return all.filter(node => node.dataset.i18n);
+            if (selector === '[data-i18n-aria]') return all.filter(node => node.dataset.i18nAria);
             assert.equal(selector, 'input[name="setupTheme"]', 'Expand the fake only for an actual UI need.');
             return all.filter(node => node.tagName === 'INPUT' && node.name === 'setupTheme');
         }
@@ -203,8 +205,8 @@ test('startup shows setup and makes no controller request before an explicit fin
     assert.equal(h.el('setupBack').disabled, true);
     assert.match(h.el('setupStepText').textContent, /1 of 4/);
     assert.equal(h.el('setupSound').children.length, 5);
-    assert.equal(h.document.querySelectorAll('input[name="setupTheme"]').length, 7);
-    assert.equal(h.document.documentElement.dataset.theme, 'terminal');
+    assert.equal(h.document.querySelectorAll('input[name="setupTheme"]').length, 8);
+    assert.equal(h.document.documentElement.dataset.theme, 'friendly');
     assert.equal(h.el('rotate-yappyDog').checked, false);
     for (const id of ['hammer', 'drill', 'vibratingDrill', 'orbitalSander']) assert.equal(h.el(`rotate-${id}`).checked, true);
     assert.equal(h.calls.length, 0);
@@ -446,4 +448,44 @@ test('page hiding routes through Stop and never restarts on visibility alone', a
     h.document.hidden = false;
     h.document.dispatch('visibilitychange');
     assert.equal(h.starts().length, starts);
+});
+
+
+test('Cartoon sound cards share setup and live selections without starting playback', async () => {
+    const h = await harness();
+    await h.chooseTheme('friendly');
+    const setup = h.el('setupCartoonSounds').children;
+    assert.equal(setup.length, 5);
+    const drill = setup.find(button => button.children[1].textContent === 'Drill');
+    drill.click(); await flush();
+    assert.equal(h.el('setupSound').value, 'drill');
+    assert.equal(drill.getAttribute('aria-pressed'), 'true');
+    assert.equal(h.starts().length, 0);
+    await h.click('skipSetup');
+    assert.equal(h.state().engineId, 'drill');
+    const main = h.el('mainCartoonSounds').children;
+    main.find(button => button.children[1].textContent === 'Hammer').click(); await flush();
+    assert.equal(h.state().engineId, 'hammer');
+    assert.equal(main.find(button => button.children[1].textContent === 'Hammer').getAttribute('aria-pressed'), 'true');
+    const starts = h.starts().length;
+    await h.change('themeSelect', 'forest');
+    await h.change('themeSelect', 'friendly');
+    assert.equal(h.starts().length, starts);
+    assert.equal(h.state().running, true);
+});
+
+test('language changes synchronize setup and dashboard without starting or stopping a run', async () => {
+    const h = await harness();
+    await h.change('setupLanguage', 'es');
+    assert.equal(h.document.documentElement.lang, 'es');
+    assert.equal(h.el('setupTitle').textContent, 'Elige un sonido');
+    assert.equal(h.el('languageSelect').value, 'es');
+    assert.equal(h.starts().length, 0);
+    await h.click('skipSetup');
+    const calls = h.calls.length;
+    await h.change('languageSelect', 'fr');
+    assert.equal(h.document.documentElement.lang, 'fr');
+    assert.equal(h.el('setupLanguage').value, 'fr');
+    assert.equal(h.state().running, true);
+    assert.equal(h.calls.length, calls);
 });

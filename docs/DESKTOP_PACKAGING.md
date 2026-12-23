@@ -5,7 +5,7 @@ The Electron app serves the staged web assets on an ephemeral loopback port. The
 ## Build
 
 1. Install dependencies with `npm ci`.
-2. Run `npm run desktop:package` on macOS. The output is under `desktop-release/Noise Generator-darwin-<arch>/Noise Generator.app`.
+2. Run `npm run desktop:package` on macOS. The output is under `desktop-release/Sorry Neighbour!-darwin-<arch>/Sorry Neighbour!.app`.
 3. Copy the app bundle to the Desktop or Applications folder.
 
 `npm run desktop:dev` builds the web assets and opens the development window. Packaging refuses to overwrite an existing output. Move the previous generated output aside before rebuilding.

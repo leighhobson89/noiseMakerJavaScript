@@ -167,3 +167,27 @@
     --focus: #a1ffc1;
     --font: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 }
+
+:root[data-theme="friendly"] {
+    color-scheme: light;
+    --page-bg: #ffcb25;
+    --panel-bg: #fff3d4;
+    --control-bg: #d4edff;
+    --control-hover: #a9dbff;
+    --text: #241b16;
+    --muted: #594029;
+    --border: #493329;
+    --control-border: #241b16;
+    --accent: #ff7025;
+    --accent-text: #241b16;
+    --accent-hover: #ff9b54;
+    --badge-bg: #c2e6ff;
+    --badge-text: #183b57;
+    --playing-bg: #bcebc9;
+    --playing-text: #164326;
+    --error-bg: #ffe0d8;
+    --error-text: #7e2117;
+    --danger: #942419;
+    --focus: #12559b;
+    --font: ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif;
+}

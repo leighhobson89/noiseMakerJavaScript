@@ -36,7 +36,7 @@ These are ordered work packages, not calendar estimates. Parallelize independent
 | Question | Default until changed | Who decides |
 | --- | --- | --- |
 | Which SFX and optional variants? | Exact initial filename contract; optional clips may be absent | Leigh |
-| Product branding beyond Noise Generator? | Neutral working title | Leigh |
+| Product branding beyond Sorry Neighbour!? | Neutral working title | Leigh |
 | Tool loaded/idle variants? | Defer until appropriate recordings are supplied | Leigh + audio developer |
 | Required target browsers/devices? | Local browser baseline first; Android next candidate | Leigh |
 | Keep old multi-language material? | English UI initially; legacy dictionaries disconnected | Leigh before localization work |

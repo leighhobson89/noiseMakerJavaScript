@@ -17,7 +17,7 @@ Updated 2026-12-22. Status reflects implementation, not assumed listening/device
 | B11 | P1 Open | Web Audio loop transport | Buffer cache, loop points, short joins/crossfades, master gain; render and device evidence, no orphan sources |
 | B12 | P2 Open | Input policy tuning | Hysteresis/minimum sustained activity/refractory period, device traces, feedback suppression after release; quiet/loud/intermittent traces tested |
 | B13 | P2 Open | Settings/preset persistence | Schema versions, corrupt/unknown input recovery, round trips; persist data only; replace or remove legacy save/load |
-| B14 | P2 Open | Localization strategy (F15/F16) | Safe named substitutions/text nodes, fallback keys/languages, visible UI coverage; no eval in active path |
+| B14 | P2 Partial | Localization strategy (F15/F16) | Safe named substitutions/text nodes, fallback keys/languages, visible UI coverage; no eval in active path |
 | B15 | P2 Partial | Accessibility and visualization (F17) | DOM status/labels/responsive layout implemented; screen reader audit and richer trend history pending |
 | B16 | P2 Open | Durable native packaging (F20) | Choose app identity; establish installed Capacitor toolchain and native project; physical Android tests; no delete/recreate build cycle |
 | B17 | P2 Open | Desktop packaging decision | Select supported target; replace CWD-dependent sibling build utility if Electron remains desired |

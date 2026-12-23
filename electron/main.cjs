@@ -2,7 +2,7 @@ const { app, BrowserWindow, session, systemPreferences } = require('electron');
 const path = require('node:path');
 const { createAppServer } = require('../server.js');
 
-app.setName('Noise Generator');
+app.setName('Sorry Neighbour!');
 let window = null;
 let server = null;
 let origin = null;
@@ -40,7 +40,7 @@ async function openWindow() {
 
     window = new BrowserWindow({
         width: 1280, height: 800, minWidth: 480, minHeight: 420,
-        title: 'Noise Generator',
+        title: 'Sorry Neighbour!',
         webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false }
     });
     window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));

@@ -1,0 +1,53 @@
+/* Artwork and controls appear only with the Cartoon theme. */
+.cartoon-sounds { display: none; }
+:root[data-theme="friendly"] body {
+    background-image: radial-gradient(#b5762738 1.3px, transparent 1.3px);
+    background-size: 13px 13px;
+    min-height: 100vh;
+}
+:root[data-theme="friendly"] .app-header { padding-block: 10px; }
+:root[data-theme="friendly"] .app-header h1 { font-weight: 950; letter-spacing: -.06em; }
+:root[data-theme="friendly"] .eyebrow { color: var(--text); font-weight: 800; }
+:root[data-theme="friendly"] .panel {
+    border: 2px solid var(--border); border-radius: 24px; box-shadow: 3px 4px 0 var(--border);
+}
+:root[data-theme="friendly"] h2, :root[data-theme="friendly"] h3 { font-weight: 850; letter-spacing: -.025em; }
+:root[data-theme="friendly"] button, :root[data-theme="friendly"] select, :root[data-theme="friendly"] input:not([type="checkbox"]):not([type="radio"]) {
+    border: 2px solid var(--control-border); border-radius: 16px; font-weight: 650;
+}
+:root[data-theme="friendly"] button:not(:disabled) { box-shadow: 0 2px 0 var(--border); }
+:root[data-theme="friendly"] button:active:not(:disabled) { box-shadow: none; transform: translateY(2px); }
+:root[data-theme="friendly"] .setup-progress li, :root[data-theme="friendly"] .setup-summary > div,
+:root[data-theme="friendly"] .rotation-fields, :root[data-theme="friendly"] .theme-option { border-radius: 17px; border-width: 2px; }
+:root[data-theme="friendly"] .setup-progress li > span:first-child { font-weight: 900; border-width: 2px; }
+:root[data-theme="friendly"] .cartoon-sounds {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 8px;
+}
+:root[data-theme="friendly"] .cartoon-sound {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px; padding: 7px 4px; min-height: 76px; line-height: 1.2;
+}
+.cartoon-sound img { width: 42px; height: 42px; }
+:root[data-theme="friendly"] .cartoon-sound[aria-pressed="true"] { background: #ffcb25; border-color: #241b16; box-shadow: 0 3px 0 #241b16; }
+:root[data-theme="friendly"] #setupSound, :root[data-theme="friendly"] #soundEngine { display: none; }
+:root[data-theme="friendly"] label[for="setupSound"], :root[data-theme="friendly"] label[for="soundEngine"] { font-weight: 800; margin-bottom: 7px; }
+:root[data-theme="friendly"] .statistics strong, :root[data-theme="friendly"] .run-clock strong { font-weight: 900; }
+@media (max-width: 480px) {
+    :root[data-theme="friendly"] .cartoon-sounds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+    :root[data-theme="friendly"] button:active:not(:disabled) { transform: none; }
+}
+
+
+:root[data-theme="friendly"] .cartoon-hero {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    overflow: hidden; min-height: 100px; margin-bottom: 14px;
+    padding: 8px clamp(14px, 4vw, 50px); border: 3px solid var(--border);
+    border-radius: 25px; box-shadow: 3px 4px 0 var(--border);
+    background: radial-gradient(#176bb64d 1.5px, transparent 1.5px) 0 0 / 11px 11px, #8dceff;
+}
+.cartoon-hero-copy { display: grid; justify-items: start; gap: 3px; }
+.cartoon-hero-copy strong { font-size: clamp(1.3rem, 3vw, 2.3rem); font-weight: 950; letter-spacing: -.055em; }
+.cartoon-hero-caption { font-weight: 650; }
+.cartoon-hero img { width: clamp(76px, 13vw, 150px); height: clamp(76px, 13vw, 150px); object-fit: contain; flex: 0 0 auto; }

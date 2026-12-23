@@ -1,4 +1,4 @@
-# Noise Generator documentation
+# Sorry Neighbour! documentation
 
 Workspace: `/Users/leigh/noiseGenerator`.
 

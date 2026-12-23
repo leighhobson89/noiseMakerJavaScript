@@ -24,7 +24,7 @@ export function getRecommendedSettings(engineId) {
 }
 
 export function createSetupDraft() {
-    return { step: 0, engineId: 'hammer', mode: 'combined', themeId: 'terminal', settings: getRecommendedSettings('hammer'), runPlan: createRunPlan() };
+    return { step: 0, engineId: 'hammer', mode: 'combined', themeId: 'friendly', settings: getRecommendedSettings('hammer'), runPlan: createRunPlan() };
 }
 
 export function validateSetupSelection(selection = {}) {

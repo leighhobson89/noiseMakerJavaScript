@@ -1,4 +1,18 @@
+## Product name
+
+The product is now called Sorry Neighbour! across the web, Android and iOS projects. Existing installed app identifiers remain stable for upgrades.
+
+## Web localization
+
+Added English, Spanish, German, French and Portuguese selection to setup and the dashboard. Language preferences persist in local storage when available. Web build and 109 Node tests passed. Chrome displayed the setup translations in all five languages. Browser-provided error details and native speaker review remain open. See [web localization](WEB_LOCALIZATION.md).
+
+## Cartoon appearance
+
+Added an optional Cartoon theme to the web and Android apps. It uses a mascot banner, illustrated sound selectors and rounded controls. Theme switching preserves the current run. Android 1.1 is signed and packaged in the Android output folder. Web build and 107 Node tests passed. Chrome rendered the artwork, and the Android emulator launched the release and displayed the theme and sound cards. Physical devices remain unverified.
+
 # Project status
+
+The approved cartoon artwork is now the web favicon and Android launcher icon. See [icon assets](APP_ICONS.md). Web tests and build and the Android debug build and unit tests passed.
 
 Updated: 2026-12-22. Working tree changes are not committed or published.
 

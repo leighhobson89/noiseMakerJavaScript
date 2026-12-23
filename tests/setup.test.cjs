@@ -29,7 +29,7 @@ test('setup has four ordered steps and a fresh initial draft', async () => {
     assert.equal(first.step, 0);
     assert.equal(first.engineId, 'hammer');
     assert.equal(first.mode, 'combined');
-    assert.equal(first.themeId, 'terminal');
+    assert.equal(first.themeId, 'friendly');
     assert.equal(first.runPlan.engineIds.includes('yappyDog'), false);
     assert.equal(first.runPlan.engineIds.length, 4);
     assert.notEqual(first, second);
@@ -66,7 +66,7 @@ test('each engine receives valid independent timing recommendations', async () =
 test('setup validates every trigger/theme and normalizes numeric settings without aliasing', async () => {
     const setup = await loadSetup();
     for (const mode of ['timer', 'listen', 'combined']) {
-        for (const themeId of ['fire', 'earth', 'forest', 'ice', 'light', 'dark', 'terminal']) {
+        for (const themeId of ['fire', 'earth', 'forest', 'ice', 'light', 'dark', 'terminal', 'friendly']) {
             const selection = setup.createSetupDraft();
             selection.mode = mode;
             selection.themeId = themeId;
