@@ -69,6 +69,55 @@ The run clock includes playback, cooldown and permission waiting. Expiry cancels
 
 Fresh setup now defaults to Terminal. Yappy dog is excluded from the default rotation selection and can be explicitly enabled.
 
+## macOS desktop packaging
+
+Electron and Electron Packager are installed. The Apple Silicon app is packaged under `desktop-release/` and copied to `/Users/leigh/Desktop/Noise Generator.app`. The corrected ad-hoc signature verifies, packaged HTTP asset checks pass, and the Desktop window displays the wizard. Microphone capture and playback remain untested on physical devices. See [desktop packaging](DESKTOP_PACKAGING.md).
+
 ## Next task
 
 Review the researched SFX candidates, then supply and audition one minimal tool pack. Use its actual recordings to decide the next audio transport improvement. No candidate audio has been downloaded or licensed for the project.
+
+
+## Blender Granada asset revision (2026-12-23)
+
+Blender MCP is installed and registered; its live scene query and Python
+execution were exercised. A floating sphere scene and PNG are saved under
+`Blender Projects/blenderTest/`.
+
+Ten Ford Granada Mk3/Scorpio reference PNGs (eight exterior, two interior)
+and source/license metadata are under
+`Blender Projects/resources/images/granadaScorpio/`. Original Ford brochures
+and extracted saloon drawings were added in its `schema/` subfolder.
+
+The light blue four-door Ghia 24V model was rebuilt after Leigh's likeness
+review, using Ford's 1991 dimensional drawings and the supplied styling
+screenshot. The previous blend/script are archived. Revised body, roof,
+axles, headlamps, three-tier rear clusters, 16-inch five-spoke/five-lug
+wheels, RS bumpers/skirts and attached spoiler are saved under
+`Blender Projects/fordGranada/`.
+
+Actual evidence: Blender background builds, evaluated geometry measurements
+and five Cycles renders. Measured dimensions are approximately 4743.7 x
+1760 x 1440 mm; wheelbase 2761 mm; tracks 1477/1500 mm; mirrors 1963 mm.
+The length is within 1 mm of the selected factory target. Lens dimensions
+are drawing estimates, not certified physical-part measurements.
+Independent review identified and guided fixes for earlier surface defects.
+See that folder's README, dimensions.json and VERIFICATION_REPORT.md.
+
+Blender reports a USD cache-line warning, material API deprecation warning
+and a sandbox thumbnail-cache write error; model and image outputs save.
+No sound application tests/builds ran for this asset work.
+Next step: Leigh reviews the updated exterior from the five rendered views.
+
+
+### Granada contour refinement
+
+Leigh requested a further side-drawing review to address the boxy surfaces.
+Revision 3 adds curved door/shoulder sections, arch bulges, a rounder roof
+crown, bowed glazing, a curved C-pillar transition, circular bumper sweeps
+with welded returns, rising rear quarter undersides, rounded sills and
+broader curved spoiler supports. Independent rendered-view review passed
+the major contour defects. Minor lamp-wrap texture and seam stylization
+remains. Final evaluated dimensions are 4743.71 x 1760 x 1440 mm with a
+2761 mm wheelbase. Five current Cycles views and the saved model are under
+`Blender Projects/fordGranada/`. The earlier scripts/model are archived.
